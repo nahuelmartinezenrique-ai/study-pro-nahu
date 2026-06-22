@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Modo Estudio Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #06060a;
+    --surface: #0c0c12;
+    --surface2: #14141e;
+    --surface3: #1c1c2a;
+    --surface4: #262636;
+    --border: #222233;
+    --border2: #333348;
+    --text: #e8e8f0;
+    --text2: #8888aa;
+    --text3: #555570;
+    --accent: #7c6aff;
+    --accent-dim: #7c6aff20;
+    --accent-glow: #7c6aff40;
+    --accent2: #40e0aa;
+    --accent2-dim: #40e0aa15;
+    --red: #ff5566;
+    --yellow: #f5c842;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --radius-full: 999px;
+    --font: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --shadow: 0 8px 40px rgba(0,0,0,0.6);
+  }
+
+  * { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* FONDO DINÁMICO */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, #1a1040 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, #102040 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    height: 64px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    gap: 20px;
+    backdrop-filter: blur(20px);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--accent), #5a4aff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    color: #fff;
+    box-shadow: 0 0 30px var(--accent-glow);
+    transition: all .3s;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 30px var(--accent-glow); }
+    50% { box-shadow: 0 0 60px var(--accent-glow); }
+  }
+  .logo span { color: var(--text2); font-weight: 400; margin-left: 4px; font-size: 14px; }
+
+  .session-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .session-stat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    padding: 4px 14px 4px 10px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border);
+  }
+  .session-stat strong {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .session-stat .label { font-size: 11px; color: var(--text3); }
+
+  .timer-zone {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .timer-display {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 2px;
+    cursor: pointer;
+    padding: 4px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    transition: all .3s;
+    min-width: 110px;
+    text-align: center;
+    user-select: none;
+  }
+  .timer-display:hover { border-color: var(--accent); transform: scale(1.02); }
+  .timer-display.running { 
+    color: var(--accent); 
+    border-color: var(--accent);
+    box-shadow: 0 0 40px var(--accent-glow), inset 0 0 40px var(--accent-dim);
+  }
+  .timer-display.break { 
+    color: var(--accent2); 
+    border-color: var(--accent2);
+    box-shadow: 0 0 40px var(--accent2-dim), inset 0 0 40px var(--accent2-dim);
+  }
+
+  .btn-icon {
+    width: 40px; height: 40px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    transition: all .2s;
+  }
+  .btn-icon:hover { border-color: var(--border2); color: var(--text); background: var(--surface3); transform: scale(1.05); }
+  .btn-icon.accent { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .btn-icon.accent:hover { background: var(--accent); color: #fff; box-shadow: 0 0 30px var(--accent-glow); }
+
+  /* MAIN LAYOUT */
+  .main {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 230px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 0;
+  }
+  .sidebar-block {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-block:last-child { border-bottom: none; }
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .15em;
+    color: var(--text3);
+    margin-bottom: 12px;
+  }
+
+  .mode-indicator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+  .mode-indicator .status-icon { font-size: 20px; }
+  .mode-indicator .status-text { font-size: 14px; font-weight: 600; }
+  .mode-indicator .status-sub { font-size: 11px; color: var(--text3); }
+
+  .mini-stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .mini-stat {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .mini-stat-val { font-size: 24px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .mini-stat-lbl { font-size: 10px; color: var(--text3); margin-top: 4px; text-transform: uppercase; letter-spacing: .05em; }
+
+  .progress-wrap { margin-top: 4px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+  .progress-track { height: 6px; background: var(--surface3); border-radius: var(--radius-full); overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: var(--radius-full); transition: width .6s ease; }
+
+  /* CONTENT AREA */
+  .content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    flex-shrink: 0;
+    gap: 4px;
+  }
+  .tab-btn {
+    padding: 16px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: var(--font);
+    border-bottom: 2px solid transparent;
+    display: flex; align-items: center; gap: 10px;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-btn i { font-size: 15px; }
+
+  .panel { display: none; flex: 1; flex-direction: column; gap: 16px; padding: 24px; overflow-y: auto; }
+  .panel.active { display: flex; }
+
+  /* APUNTES PANEL */
+  .input-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  input[type=text], input[type=number], textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 12px 16px;
+    outline: none;
+    transition: all .2s;
+    width: 100%;
+  }
+  input[type=text]:focus, input[type=number]:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-dim);
+  }
+  input::placeholder, textarea::placeholder { color: var(--text3); }
+  textarea.notes {
+    flex: 1;
+    min-height: 200px;
+    resize: none;
+    line-height: 1.8;
+    font-size: 14px;
+    padding: 18px;
+    border-radius: var(--radius);
+    font-family: var(--font);
+  }
+  textarea.notes.bloqueado {
+    background: var(--surface3);
+    color: var(--text3);
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .notes-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .word-count { font-size: 12px; color: var(--text3); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--border2); color: var(--text); background: var(--surface3); transform: translateY(-1px); }
+  .btn.primary { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .btn.primary:hover { background: var(--accent); color: #fff; box-shadow: 0 0 30px var(--accent-glow); }
+  .btn.danger { color: var(--red); border-color: transparent; background: none; }
+  .btn.danger:hover { background: var(--red-dim); border-color: var(--red); }
+  .btn.success { background: var(--accent2-dim); border-color: var(--accent2); color: var(--accent2); }
+  .btn.success:hover { background: var(--accent2); color: #fff; }
+  .btn.sm { padding: 6px 14px; font-size: 12px; }
+
+  /* MUSICA PANEL - MEJORADO */
+  .music-player {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .music-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    justify-content: center;
+  }
+  .music-controls .play-btn {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #5a4aff);
+    border: none;
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+    box-shadow: 0 0 40px var(--accent-glow);
+  }
+  .music-controls .play-btn:hover { transform: scale(1.08); }
+  .music-controls .play-btn:active { transform: scale(0.95); }
+  .music-controls .ctrl-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .music-controls .ctrl-btn:hover { border-color: var(--border2); color: var(--text); background: var(--surface3); }
+
+  .music-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+  .music-progress input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: var(--surface3);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    border: none;
+    outline: none;
+  }
+  .music-progress input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 180px;
+    overflow-y: auto;
+    margin-top: 4px;
+  }
+  .track-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .track-item:hover { border-color: var(--border2); background: var(--surface2); }
+  .track-item.active { border-color: var(--accent); background: var(--accent-dim); box-shadow: 0 0 30px var(--accent-glow); }
+  .track-item .icon { font-size: 20px; color: var(--accent2); flex-shrink: 0; }
+  .track-item .info { flex: 1; }
+  .track-item .name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .track-item .artist { font-size: 11px; color: var(--text3); }
+  .track-item .remove-btn {
+    background: none; border: none; color: var(--text3); cursor: pointer;
+    transition: all .2s; padding: 4px;
+  }
+  .track-item .remove-btn:hover { color: var(--red); }
+
+  /* TAREAS PANEL */
+  .todo-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: all .2s;
+  }
+  .todo-item:hover { border-color: var(--border2); }
+  .todo-item input[type=checkbox] {
+    width: 20px; height: 20px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .todo-text { flex: 1; font-size: 13px; font-weight: 500; color: var(--text); }
+  .todo-text.done { text-decoration: line-through; color: var(--text3); }
+  .todo-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .empty-state { text-align: center; color: var(--text3); font-size: 14px; padding: 50px 0; }
+  .empty-state i { font-size: 40px; display: block; margin-bottom: 12px; opacity: 0.4; }
+
+  /* IA PANEL */
+  .ia-prompt-area { display: flex; flex-direction: column; gap: 12px; }
+  textarea.ia-input { height: 80px; resize: none; font-size: 13px; }
+  .ia-response {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+    display: none;
+    min-height: 80px;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .ia-response.visible { display: block; }
+  .ia-loading { display: none; align-items: center; gap: 12px; font-size: 13px; color: var(--text2); }
+  .ia-loading.visible { display: flex; }
+  .spinner { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ia-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 8px 16px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); transform: translateY(-2px); }
+
+  /* BREAK OVERLAY - MEJORADO CON GIF RANDOM */
+  .break-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    backdrop-filter: blur(20px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+  }
+  .break-overlay.open { display: flex; animation: fadeIn .5s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  
+  .break-overlay .gif-container {
+    width: 320px;
+    height: 240px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    box-shadow: 0 0 60px var(--accent2-dim);
+    position: relative;
+  }
+  .break-overlay .gif-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: all .3s;
+  }
+  .break-overlay .gif-container .gif-label {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 8px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    font-size: 12px;
+    color: var(--text2);
+    text-align: center;
+  }
+  
+  .break-overlay .icon { 
+    font-size: 48px; 
+    color: var(--accent2); 
+    animation: float 2s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .break-overlay h1 { 
+    font-size: 28px; 
+    font-weight: 800; 
+    color: var(--text);
+    text-align: center;
+  }
+  .break-overlay .timer-big {
+    font-family: var(--mono);
+    font-size: 64px;
+    font-weight: 700;
+    color: var(--accent2);
+    letter-spacing: 4px;
+    text-shadow: 0 0 40px var(--accent2-dim);
+  }
+  .break-overlay .sub { 
+    color: var(--text2); 
+    font-size: 15px; 
+    text-align: center;
+    max-width: 400px;
+  }
+  .break-overlay .btn {
+    padding: 14px 32px;
+    font-size: 16px;
+    margin-top: 8px;
+  }
+  .break-overlay .pomodoros-count {
+    font-size: 14px;
+    color: var(--text3);
+    background: var(--surface2);
+    padding: 6px 16px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(12px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-shadow: var(--shadow);
+    max-width: 95vw;
+  }
+  .modal h2 { 
+    font-size: 18px; 
+    font-weight: 700; 
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .modal h2 i { color: var(--accent); }
+  .preset-grid { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 10px; 
+  }
+  .preset-card {
+    padding: 16px 12px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    background: var(--surface2);
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .preset-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .preset-card.selected { 
+    border-color: var(--accent); 
+    background: var(--accent-dim); 
+    box-shadow: 0 0 30px var(--accent-glow);
+  }
+  .preset-card-val { 
+    font-size: 24px; 
+    font-weight: 700; 
+    color: var(--text); 
+    font-family: var(--mono);
+  }
+  .preset-card-lbl { 
+    font-size: 11px; 
+    color: var(--text3); 
+    margin-top: 4px; 
+    text-transform: uppercase; 
+    letter-spacing: .05em; 
+  }
+  .preset-card.selected .preset-card-val { color: var(--accent); }
+  .custom-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text2);
+    padding: 8px 0;
+  }
+  .custom-row input {
+    width: 80px;
+    padding: 8px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 14px;
+    font-family: var(--font);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .custom-row input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+  .modal-footer { 
+    display: flex; 
+    justify-content: flex-end; 
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 14px 28px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all .4s cubic-bezier(.4,0,.2,1);
+    z-index: 9999;
+    pointer-events: none;
+    box-shadow: var(--shadow);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: var(--radius-full); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .topbar { flex-wrap: wrap; height: auto; padding: 12px 16px; gap: 10px; }
+    .session-info { font-size: 11px; gap: 8px; flex-wrap: wrap; }
+    .timer-display { font-size: 20px; min-width: 80px; padding: 4px 12px; }
+    .modal { width: 90%; padding: 24px; }
+    .tabs { overflow-x: auto; padding: 0 10px; gap: 0; }
+    .tab-btn { padding: 12px 14px; font-size: 12px; }
+    .panel { padding: 16px; }
+    .break-overlay .timer-big { font-size: 48px; }
+    .preset-grid { grid-template-columns: 1fr 1fr; }
+    .break-overlay .gif-container { width: 280px; height: 200px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
+    Modo Estudio <span>· concentrate</span>
+  </div>
+  <div class="session-info">
+    <div class="session-stat">
+      <i class="fa-solid fa-fire" style="color:var(--yellow);font-size:14px"></i>
+      <strong id="s-pom">0</strong>
+      <span class="label">pomodoros</span>
+    </div>
+    <div class="session-stat">
+      <i class="fa-regular fa-clock" style="font-size:14px"></i>
+      <strong id="s-mins">0</strong>
+      <span class="label">min</span>
+    </div>
+  </div>
+  <div class="timer-zone">
+    <div class="timer-display" id="timer-display" onclick="abrirModal()">25:00</div>
+    <button class="btn-icon accent" id="timer-toggle-btn" onclick="toggleTimer()">
+      <i class="fa-solid fa-play" id="timer-icon"></i>
+    </button>
+    <button class="btn-icon" onclick="resetTimer()">
+      <i class="fa-solid fa-rotate-left"></i>
+    </button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-block">
+      <div class="sidebar-label">Estado actual</div>
+      <div class="mode-indicator" id="mode-indicator">
+        <div class="status-icon" id="status-icon">🎯</div>
+        <div>
+          <div class="status-text" id="status-text">Concentración</div>
+          <div class="status-sub" id="status-sub">Estudiando...</div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-block">
+      <div class="sidebar-label">Sesión de hoy</div>
+      <div class="mini-stat-grid">
+        <div class="mini-stat">
+          <div class="mini-stat-val" id="sb-pom">0</div>
+          <div class="mini-stat-lbl">pomodoros</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val" id="sb-mins">0</div>
+          <div class="mini-stat-lbl">minutos</div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-block">
+      <div class="sidebar-label">Progreso</div>
+      <div id="progress-wrap" class="progress-wrap">
+        <div class="progress-meta"><span id="prog-text">Agregá tareas primero</span><span id="prog-pct"></span></div>
+        <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="sidebar-block">
+      <div class="sidebar-label">Consejo del día</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.6;" id="tip-del-dia">
+        🧠 "La concentración es la clave del éxito"
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('apuntes',this)"><i class="fa-solid fa-pen-to-square"></i> Apuntes</button>
+      <button class="tab-btn" onclick="showTab('musica',this)"><i class="fa-solid fa-music"></i> Música</button>
+      <button class="tab-btn" onclick="showTab('tareas',this)"><i class="fa-solid fa-list-check"></i> Tareas</button>
+      <button class="tab-btn" onclick="showTab('ia',this)"><i class="fa-solid fa-wand-magic-sparkles"></i> IA</button>
+      <button class="tab-btn" onclick="showTab('estadisticas',this)"><i class="fa-solid fa-chart-simple"></i> Stats</button>
+    </div>
+
+    <!-- APUNTES -->
+    <div class="panel active" id="panel-apuntes">
+      <div class="input-row">
+        <input type="text" id="materia-inp" placeholder="Materia / tema..." style="max-width:280px" />
+        <button class="btn" onclick="guardar()"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+        <button class="btn primary" onclick="irAIA()"><i class="fa-solid fa-wand-magic-sparkles"></i> Resumir con IA</button>
+      </div>
+      <textarea class="notes" id="apuntes" placeholder="Pegá acá el texto que tenés que estudiar...&#10;El timer funciona como Pomodoro: estudio 25min, descanso 5min.&#10;⚠️ Durante el descanso, los apuntes se bloquean."></textarea>
+      <div class="notes-footer">
+        <span class="word-count" id="word-count">0 palabras</span>
+        <span style="font-size:12px;color:var(--text3)" id="save-hint"></span>
+      </div>
+    </div>
+
+    <!-- MUSICA -->
+    <div class="panel" id="panel-musica">
+      <div class="music-player">
+        <div class="music-controls">
+          <button class="ctrl-btn" onclick="prevTrack()"><i class="fa-solid fa-backward-step"></i></button>
+          <button class="play-btn" onclick="togglePlay()" id="main-play-btn"><i class="fa-solid fa-play" id="main-play-icon"></i></button>
+          <button class="ctrl-btn" onclick="nextTrack()"><i class="fa-solid fa-forward-step"></i></button>
+          <button class="ctrl-btn" onclick="toggleLoop()" id="loop-btn"><i class="fa-solid fa-repeat"></i></button>
+        </div>
+        <div class="music-progress">
+          <span id="current-time">0:00</span>
+          <input type="range" min="0" max="100" value="0" id="progress-slider" onchange="seekTrack(this.value)" />
+          <span id="total-time">0:00</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span id="now-playing" style="font-size:14px;color:var(--text2);font-weight:500;">🎵 Sin música seleccionada</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn sm" onclick="cargarEjemplos()"><i class="fa-solid fa-guitar"></i> Ejemplos</button>
+            <button class="btn sm primary" onclick="agregarTrack()"><i class="fa-solid fa-plus"></i> Agregar</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="track-url" placeholder="Nombre de la canción o URL de audio..." style="flex:1" />
+          <input type="text" id="track-artist" placeholder="Artista (opcional)" style="max-width:160px" />
+        </div>
+        <div class="track-list" id="track-list">
+          <div class="empty-state" style="padding:20px 0;"><i class="fa-solid fa-headphones" style="font-size:32px"></i>Agregá canciones o usá los ejemplos</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAREAS -->
+    <div class="panel" id="panel-tareas">
+      <div class="input-row">
+        <input type="text" id="todo-inp" placeholder="Nuevo tema o tarea..." onkeydown="if(event.key==='Enter')addTodo()" style="flex:1" />
+        <button class="btn primary" onclick="addTodo()"><i class="fa-solid fa-plus"></i> Agregar</button>
+        <button class="btn danger" onclick="clearTodos()"><i class="fa-solid fa-trash"></i> Limpiar</button>
+      </div>
+      <div class="todo-list" id="todo-list">
+        <div class="empty-state"><i class="fa-solid fa-clipboard-list"></i>Anotá los temas que tenés que cubrir</div>
+      </div>
+    </div>
+
+    <!-- IA -->
+    <div class="panel" id="panel-ia">
+      <div class="ia-prompt-area">
+        <div class="sidebar-label" style="margin-bottom:6px">¿Qué querés que haga con tus apuntes?</div>
+        <div class="ia-chips">
+          <span class="chip" onclick="setChip(this)">Resumir en bullets</span>
+          <span class="chip" onclick="setChip(this)">Hacer preguntas de práctica</span>
+          <span class="chip" onclick="setChip(this)">Explicar el tema principal</span>
+          <span class="chip" onclick="setChip(this)">Crear flashcards</span>
+          <span class="chip" onclick="setChip(this)">Identificar lo más importante</span>
+        </div>
+        <textarea class="ia-input" id="ia-prompt" placeholder="O escribí lo que querés acá..."></textarea>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button class="btn primary" onclick="consultarIA()"><i class="fa-solid fa-wand-magic-sparkles"></i> Consultar a Claude</button>
+          <div class="ia-loading" id="ia-loading"><i class="fa-solid fa-spinner spinner"></i> Procesando...</div>
+        </div>
+      </div>
+      <div class="ia-response" id="ia-response"></div>
+    </div>
+
+    <!-- ESTADÍSTICAS -->
+    <div class="panel" id="panel-estadisticas">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;">
+        <div class="mini-stat">
+          <div class="mini-stat-val" id="stat-pom">0</div>
+          <div class="mini-stat-lbl">Pomodoros totales</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val" id="stat-min">0</div>
+          <div class="mini-stat-lbl">Minutos estudiados</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val" id="stat-tareas">0</div>
+          <div class="mini-stat-lbl">Tareas completadas</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val" id="stat-sesion">0</div>
+          <div class="mini-stat-lbl">Sesiones de hoy</div>
+        </div>
+      </div>
+      <div style="background:var(--surface2);border-radius:var(--radius);padding:20px;border:1px solid var(--border);">
+        <h3 style="font-size:14px;color:var(--text2);margin-bottom:12px;">📊 Resumen de hoy</h3>
+        <div id="resumen-hoy" style="color:var(--text3);font-size:13px;line-height:1.8;">
+          Aún no hay datos de hoy. ¡Empezá a estudiar!
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BREAK OVERLAY - MEJORADO CON GIF RANDOM -->
+<div class="break-overlay" id="break-overlay">
+  <div class="icon"><i class="fa-solid fa-mug-saucer"></i></div>
+  <h1>¡Tiempo de descanso! ☕</h1>
+  <div class="gif-container" id="gif-container">
+    <img id="gif-random" src="" alt="GIF de descanso" />
+    <div class="gif-label">✨ Relájate un momento</div>
+  </div>
+  <div class="timer-big" id="break-timer">05:00</div>
+  <div class="sub">Estirate, tomá agua, respirá profundo. Volvés más fuerte.</div>
+  <div class="pomodoros-count" id="break-pom-count">🏆 0 pomodoros completados hoy</div>
+  <button class="btn success" onclick="saltarDescanso()"><i class="fa-solid fa-forward"></i> Saltar descanso</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2><i class="fa-regular fa-clock"></i> Configurar temporizador</h2>
+    <div class="preset-grid" id="preset-grid">
+      <div class="preset-card selected" data-mins="25" onclick="selectPreset(25,this)">
+        <div class="preset-card-val">25</div>
+        <div class="preset-card-lbl">Pomodoro</div>
+      </div>
+      <div class="preset-card" data-mins="50" onclick="selectPreset(50,this)">
+        <div class="preset-card-val">50</div>
+        <div class="preset-card-lbl">Sesión larga</div>
+      </div>
+      <div class="preset-card" data-mins="5" onclick="selectPreset(5,this)">
+        <div class="preset-card-val">5</div>
+        <div class="preset-card-lbl">Descanso corto</div>
+      </div>
+      <div class="preset-card" data-mins="15" onclick="selectPreset(15,this)">
+        <div class="preset-card-val">15</div>
+        <div class="preset-card-lbl">Descanso largo</div>
+      </div>
+    </div>
+    <div class="custom-row">
+      <span>Personalizado:</span>
+      <input type="number" id="custom-min" min="1" max="180" placeholder="min" />
+      <button class="btn sm primary" onclick="applyCustom()">Aplicar</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="cerrarModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ─── CONSEJOS ─── */
+const consejos = [
+  "🧠 'La concentración es la clave del éxito'",
+  "💪 'El éxito no es definitivo, el fracaso no es fatal: lo que cuenta es el coraje para continuar'",
+  "📚 'El estudio es el alimento del alma'",
+  "🎯 'La disciplina es el puente entre metas y logros'",
+  "⚡ 'Pequeñas mejoras diarias llevan a resultados espectaculares'",
+  "🌱 'El conocimiento es poder'",
+  "🚀 'Cada pomodoro es un paso más cerca de tu objetivo'"
+];
+
+function actualizarConsejo() {
+  const idx = Math.floor(Math.random() * consejos.length);
+  $('tip-del-dia').textContent = consejos[idx];
+}
+setInterval(actualizarConsejo, 30000);
+actualizarConsejo();
+
+/* ─── GIFS PARA DESCANSO ─── */
+const gifsDescanso = [
+  'https://media.giphy.com/media/LmNwrBhejkK9EFP504/giphy.gif',
+  'https://media.giphy.com/media/3o7TKSjRrfPjeA5J6c/giphy.gif',
+  'https://media.giphy.com/media/3o7aCTPPm4OHfRLSH6/giphy.gif',
+  'https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif',
+  'https://media.giphy.com/media/3o7TKRnENbJfOQfHqM/giphy.gif',
+  'https://media.giphy.com/media/3o7TKUo7BqVYl7d9iY/giphy.gif',
+  'https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif'
+];
+
+function cargarGifRandom() {
+  const idx = Math.floor(Math.random() * gifsDescanso.length);
+  $('gif-random').src = gifsDescanso[idx];
+  $('gif-random').alt = 'GIF de descanso ' + (idx + 1);
+}
+
+/* ─── TIMER ─── */
+let timerTotal = 25*60, timerLeft = 25*60, running = false, iv = null;
+let pomCount = 0, elapsedSecs = 0;
+let isBreak = false;
+let breakTotal = 5*60, breakLeft = 5*60;
+let breakActive = false;
+let breakIv = null;
+let sessionCount = 0;
+let totalPomodoros = 0;
+let totalMinutos = 0;
+let tareasCompletadas = 0;
+
+// Cargar estadísticas guardadas
+try {
+  const stats = JSON.parse(localStorage.getItem('estudio::stats') || '{}');
+  totalPomodoros = stats.totalPomodoros || 0;
+  totalMinutos = stats.totalMinutos || 0;
+  tareasCompletadas = stats.tareasCompletadas || 0;
+} catch(e) {}
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmtTime(s){ return pad(Math.floor(s/60))+':'+pad(s%60); }
+
+function renderTimer(){
+  $('timer-display').textContent = fmtTime(timerLeft);
+  $('timer-display').classList.toggle('running', running);
+  $('timer-display').classList.toggle('break', isBreak);
+  $('timer-icon').className = running ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+  
+  // Actualizar estado en sidebar
+  if(isBreak) {
+    $('status-icon').textContent = '☕';
+    $('status-text').textContent = 'Descanso';
+    $('status-sub').textContent = 'Relajándote...';
+  } else if(running) {
+    $('status-icon').textContent = '🎯';
+    $('status-text').textContent = 'Concentración';
+    $('status-sub').textContent = 'Estudiando...';
+  } else {
+    $('status-icon').textContent = '⏸️';
+    $('status-text').textContent = 'Pausado';
+    $('status-sub').textContent = 'Listo para continuar';
+  }
+}
+
+function toggleTimer(){
+  if(breakActive) return;
+  if(running){
+    clearInterval(iv); running = false;
+  } else {
+    running = true;
+    iv = setInterval(tick, 1000);
+  }
+  renderTimer();
+}
+
+function tick(){
+  timerLeft--;
+  elapsedSecs++;
+  const mins = Math.floor(elapsedSecs/60);
+  $('s-mins').textContent = mins;
+  $('sb-mins').textContent = mins;
+  
+  if(timerLeft <= 0){
+    clearInterval(iv); running = false;
+    pomCount++;
+    sessionCount++;
+    totalPomodoros++;
+    totalMinutos += Math.floor(elapsedSecs/60);
+    $('s-pom').textContent = pomCount;
+    $('sb-pom').textContent = pomCount;
+    $('stat-pom').textContent = totalPomodoros;
+    $('stat-min').textContent = totalMinutos;
+    $('stat-sesion').textContent = sessionCount;
+    guardarEstadisticas();
+    actualizarResumen();
+    iniciarDescanso();
+    return;
+  }
+  renderTimer();
+}
+
+function iniciarDescanso(){
+  isBreak = true;
+  breakActive = true;
+  timerLeft = breakTotal;
+  renderTimer();
+  
+  $('apuntes').classList.add('bloqueado');
+  $('apuntes').disabled = true;
+  
+  // Cargar GIF random
+  cargarGifRandom();
+  $('break-overlay').classList.add('open');
+  $('break-timer').textContent = fmtTime(breakTotal);
+  $('break-pom-count').textContent = '🏆 ' + pomCount + ' pomodoros completados hoy';
+  
+  // Sonido
+  try { 
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = 880;
+    osc.type = 'sine';
+    gain.gain.value = 0.3;
+    osc.start();
+    setTimeout(() => osc.stop(), 300);
+    setTimeout(() => {
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.frequency.value = 1100;
+      osc2.type = 'sine';
+      gain2.gain.value = 0.2;
+      osc2.start();
+      setTimeout(() => osc2.stop(), 300);
+    }, 300);
+  } catch(e) {}
+  
+  showToast('☕ ¡Tiempo de descanso!');
+  
+  breakLeft = breakTotal;
+  clearInterval(breakIv);
+  breakIv = setInterval(() => {
+    breakLeft--;
+    $('break-timer').textContent = fmtTime(breakLeft);
+    if(breakLeft <= 0){
+      clearInterval(breakIv);
+      saltarDescanso();
+    }
+  }, 1000);
+}
+
+function saltarDescanso(){
+  clearInterval(breakIv);
+  breakActive = false;
+  isBreak = false;
+  breakLeft = breakTotal;
+  $('break-overlay').classList.remove('open');
+  $('apuntes').classList.remove('bloqueado');
+  $('apuntes').disabled = false;
+  timerLeft = timerTotal;
+  renderTimer();
+  showToast('✅ ¡Descanso terminado! Volvé a estudiar');
+}
+
+function resetTimer(){
+  if(breakActive) { saltarDescanso(); return; }
+  clearInterval(iv); running = false; timerLeft = timerTotal;
+  renderTimer();
+}
+
+function guardarEstadisticas() {
+  try {
+    localStorage.setItem('estudio::stats', JSON.stringify({
+      totalPomodoros,
+      totalMinutos,
+      tareasCompletadas
+    }));
+  } catch(e) {}
+}
+
+function actualizarResumen() {
+  const resumen = $('resumen-hoy');
+  if(totalPomodoros === 0) {
+    resumen.innerHTML = 'Aún no hay datos de hoy. ¡Empezá a estudiar!';
+    return;
+  }
+  resumen.innerHTML = `
+    <div>📊 <strong>${totalPomodoros}</strong> pomodoros completados</div>
+    <div>⏱️ <strong>${totalMinutos}</strong> minutos de estudio</div>
+    <div>✅ <strong>${tareasCompletadas}</strong> tareas completadas</div>
+    <div>📈 <strong>${sessionCount}</strong> sesiones de estudio</div>
+    <div style="margin-top:8px;color:var(--text2);font-size:12px;">
+      🎯 Promedio: ${Math.round(totalMinutos / (totalPomodoros || 1))} min por pomodoro
+    </div>
+  `;
+}
+
+/* ─── MODAL ─── */
+function abrirModal(){
+  if(breakActive) return;
+  $('modal').classList.add('open');
+}
+
+function cerrarModal(){
+  $('modal').classList.remove('open');
+}
+
+function selectPreset(mins, el){
+  document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  aplicarTiempo(mins);
+  cerrarModal();
+}
+
+function applyCustom(){
+  const v = parseInt($('custom-min').value);
+  if(v >= 1 && v <= 180){
+    document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('selected'));
+    aplicarTiempo(v);
+    cerrarModal();
+  } else {
+    showToast('❌ Ingresá un valor entre 1 y 180');
+  }
+}
+
+function aplicarTiempo(m){
+  timerTotal = m * 60;
+  timerLeft = timerTotal;
+  if(running){ clearInterval(iv); running = false; }
+  renderTimer();
+  showToast('⏱️ Tiempo configurado: ' + m + ' minutos');
+}
+
+/* ─── TABS ─── */
+function showTab(id, el){
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+  $('panel-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+/* ─── APUNTES ─── */
+$('apuntes').addEventListener('input', function(){
+  if(this.disabled) return;
+  const w = this.value.trim().split(/\s+/).filter(Boolean).length;
+  $('word-count').textContent = w + ' palabras';
+});
+
+function guardar(){
+  if($('apuntes').disabled) { showToast('⛔ No podés editar durante el descanso'); return; }
+  const mat = $('materia-inp').value.trim() || 'sin-título';
+  const txt = $('apuntes').value;
+  try {
+    const data = JSON.parse(localStorage.getItem('estudio::apuntes') || '{}');
+    data[mat] = txt;
+    localStorage.setItem('estudio::apuntes', JSON.stringify(data));
+    showToast('✓ Guardado: ' + mat);
+    $('save-hint').textContent = 'Guardado a las ' + new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+  } catch(e) {
+    showToast('❌ No se pudo guardar.');
+  }
+}
+
+function irAIA(){
+  if($('apuntes').disabled) { showToast('⛔ Esperá a que termine el descanso'); return; }
+  const txt = $('apuntes').value.trim();
+  if(!txt){ showToast('Primero escribí tus apuntes.'); return; }
+  showTab('ia', document.querySelectorAll('.tab-btn')[3]);
+  $('ia-prompt').value = 'Resumí este texto en puntos clave para estudiar, y hacé 3 preguntas de práctica al final.';
+  consultarIA();
+}
+
+/* ─── MÚSICA ─── */
+let tracks = [];
+let currentTrackIndex = -1;
+let isPlaying = false;
+let audio = new Audio();
+let loopEnabled = false;
+
+const ejemplosMusica = [
+  { name: 'Lofi Study Beats', artist: 'Ambient', duration: '3:00', data: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+  { name: 'Piano Relax', artist: 'Classical', duration: '2:30', data: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
+  { name: 'Ambient Focus', artist: 'Electronic', duration: '3:20', data: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' }
+];
+
+function cargarEjemplos(){
+  tracks = ejemplosMusica.map((t, i) => ({ 
+    id: Date.now() + i,
+    name: t.name, 
+    artist: t.artist, 
+    duration: t.duration, 
+    data: t.data 
+  }));
+  renderTracks();
+  if(tracks.length > 0) playTrack(0);
+  showToast('🎵 Ejemplos cargados!');
+}
+
+function agregarTrack(){
+  const name = $('track-url').value.trim();
+  const artist = $('track-artist').value.trim() || 'Desconocido';
+  if(!name){ showToast('Ingresá un nombre de canción'); return; }
+  
+  let data = '';
+  if(name.startsWith('http')) {
+    data = name;
+  } else {
+    data = 'generated';
+  }
+  
+  tracks.push({ 
+    id: Date.now(),
+    name, 
+    artist, 
+    duration: '2:00', 
+    data: data 
+  });
+  $('track-url').value = '';
+  $('track-artist').value = '';
+  renderTracks();
+  if(tracks.length === 1) playTrack(0);
+  showToast('✓ Agregado: ' + name);
+}
+
+function renderTracks(){
+  const list = $('track-list');
+  if(!tracks.length){
+    list.innerHTML = '<div class="empty-state" style="padding:20px 0;"><i class="fa-solid fa-headphones" style="font-size:32px"></i>Agregá canciones o usá los ejemplos</div>';
+    return;
+  }
+  list.innerHTML = '';
+  tracks.forEach((t, i) => {
+    const d = document.createElement('div');
+    d.className = 'track-item' + (i === currentTrackIndex ? ' active' : '');
+    d.innerHTML = `
+      <div class="icon"><i class="fa-solid fa-music"></i></div>
+      <div class="info">
+        <div class="name">${t.name}</div>
+        <div class="artist">${t.artist} · ${t.duration}</div>
+      </div>
+      <span class="duration">${i === currentTrackIndex && isPlaying ? '▶' : ''}</span>
+      <button class="remove-btn" onclick="event.stopPropagation();removeTrack(${i})"><i class="fa-solid fa-xmark"></i></button>
+    `;
+    d.onclick = () => playTrack(i);
+    list.appendChild(d);
+  });
+}
+
+function playTrack(index){
+  if(index < 0 || index >= tracks.length) return;
+  currentTrackIndex = index;
+  const track = tracks[index];
+  
+  if(track.data === 'generated') {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = 440 + Math.random() * 200;
+    osc.type = 'sine';
+    gain.gain.value = 0.3;
+    osc.start();
+    setTimeout(() => osc.stop(), 2000);
+    isPlaying = true;
+    $('main-play-icon').className = 'fa-solid fa-pause';
+    $('now-playing').textContent = '▶ ' + track.name + ' (tono)';
+    renderTracks();
+    setTimeout(() => { if(isPlaying) nextTrack(); }, 2000);
+    return;
+  }
+  
+  audio.src = track.data;
+  audio.volume = 0.8;
+  audio.play().then(() => {
+    isPlaying = true;
+    $('main-play-icon').className = 'fa-solid fa-pause';
+    $('now-playing').textContent = '▶ ' + track.name + ' — ' + track.artist;
+    renderTracks();
+    
+    audio.addEventListener('loadedmetadata', () => {
+      const total = Math.floor(audio.duration);
+      $('total-time').textContent = fmtTime(total);
+    });
+    
+    audio.addEventListener('timeupdate', () => {
+      const current = Math.floor(audio.currentTime);
+      const total = Math.floor(audio.duration);
+      $('current-time').textContent = fmtTime(current);
+      if(total > 0) {
+        $('progress-slider').value = (current / total) * 100;
+      }
+    });
+    
+    audio.addEventListener('ended', () => {
+      if(loopEnabled) {
+        audio.currentTime = 0;
+        audio.play();
+      } else {
+        nextTrack();
+      }
+    });
+  }).catch(err => {
+    showToast('❌ Error: ' + err.message);
+    isPlaying = false;
+    $('main-play-icon').className = 'fa-solid fa-play';
+  });
+}
+
+function togglePlay(){
+  if(!tracks.length){ showToast('Agregá música primero'); return; }
+  if(currentTrackIndex === -1) { playTrack(0); return; }
+  
+  if(isPlaying) {
+    audio.pause();
+    isPlaying = false;
+    $('main-play-icon').className = 'fa-solid fa-play';
+    $('now-playing').textContent = '⏸ ' + tracks[currentTrackIndex].name;
+  } else {
+    const track = tracks[currentTrackIndex];
+    if(track.data === 'generated') {
+      playTrack(currentTrackIndex);
+      return;
+    }
+    audio.play();
+    isPlaying = true;
+    $('main-play-icon').className = 'fa-solid fa-pause';
+    $('now-playing').textContent = '▶ ' + track.name + ' — ' + track.artist;
+    renderTracks();
+  }
+}
+
+function prevTrack(){
+  if(currentTrackIndex > 0) playTrack(currentTrackIndex - 1);
+  else showToast('Primera canción');
+}
+
+function nextTrack(){
+  if(currentTrackIndex < tracks.length - 1) playTrack(currentTrackIndex + 1);
+  else if(loopEnabled) playTrack(0);
+  else showToast('Última canción');
+}
+
+function removeTrack(index){
+  tracks.splice(index, 1);
+  if(currentTrackIndex >= tracks.length) currentTrackIndex = tracks.length - 1;
+  if(currentTrackIndex === -1) {
+    isPlaying = false;
+    audio.pause();
+    $('main-play-icon').className = 'fa-solid fa-play';
+    $('now-playing').textContent = '🎵 Sin música seleccionada';
+  }
+  renderTracks();
+}
+
+function toggleLoop(){
+  loopEnabled = !loopEnabled;
+  $('loop-btn').style.color = loopEnabled ? 'var(--accent)' : 'var(--text3)';
+  $('loop-btn').style.borderColor = loopEnabled ? 'var(--accent)' : 'var(--border)';
+  showToast(loopEnabled ? '🔁 Repetición activada' : '🔁 Repetición desactivada');
+}
+
+function seekTrack(value){
+  if(audio.duration) {
+    audio.currentTime = (value / 100) * audio.duration;
+  }
+}
+
+/* ─── TAREAS ─── */
+let todos = [];
+
+function addTodo(){
+  const v = $('todo-inp').value.trim();
+  if(!v) return;
+  todos.push({ text: v, done: false });
+  $('todo-inp').value = '';
+  renderTodos(); updateProgress();
+}
+
+function renderTodos(){
+  const l = $('todo-list');
+  if(!todos.length){
+    l.innerHTML = '<div class="empty-state"><i class="fa-solid fa-clipboard-list"></i>Anotá los temas que tenés que cubrir</div>';
+    return;
+  }
+  l.innerHTML = '';
+  todos.forEach((t,i) => {
+    const d = document.createElement('div');
+    d.className = 'todo-item';
+    d.innerHTML = `<input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${i})" />
+      <span class="todo-text ${t.done?'done':''}">${t.text}</span>
+      <button class="btn-icon danger" onclick="deleteTodo(${i})"><i class="fa-solid fa-xmark" style="font-size:14px"></i></button>`;
+    l.appendChild(d);
+  });
+}
+
+function toggleTodo(i){ 
+  todos[i].done = !todos[i].done; 
+  if(todos[i].done) {
+    tareasCompletadas++;
+    guardarEstadisticas();
+    $('stat-tareas').textContent = tareasCompletadas;
+    actualizarResumen();
+  }
+  renderTodos(); 
+  updateProgress(); 
+}
+
+function deleteTodo(i){ todos.splice(i,1); renderTodos(); updateProgress(); }
+function clearTodos(){ if(confirm('¿Eliminar todas las tareas?')){ todos=[]; renderTodos(); updateProgress(); } }
+
+function updateProgress(){
+  if(!todos.length){
+    $('prog-text').textContent = 'Agregá tareas primero';
+    $('prog-pct').textContent = '';
+    $('prog-fill').style.width = '0%';
+    return;
+  }
+  const done = todos.filter(t=>t.done).length;
+  const pct = Math.round((done/todos.length)*100);
+  $('prog-text').textContent = done + '/' + todos.length + ' completados';
+  $('prog-pct').textContent = pct + '%';
+  $('prog-fill').style.width = pct + '%';
+}
+
+/* ─── IA ─── */
+function setChip(el){
+  $('ia-prompt').value = el.textContent;
+  $('ia-prompt').focus();
+}
+
+async function consultarIA(){
+  const prompt = $('ia-prompt').value.trim();
+  if(!prompt){ showToast('Escribí qué querés pedirle a la IA.'); return; }
+  const apuntes = $('apuntes').value.trim();
+  const full = apuntes ? `Mis apuntes:\n${apuntes}\n\n---\n${prompt}` : prompt;
+
+  $('ia-loading').classList.add('visible');
+  $('ia-response').classList.remove('visible');
+  $('ia-response').textContent = '';
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: full }]
+      })
+    });
+    const d = await r.json();
+    if(d.error) throw new Error(d.error.message);
+    const text = (d.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+    $('ia-response').textContent = text;
+    $('ia-response').classList.add('visible');
+  } catch(e) {
+    $('ia-response').textContent = '❌ Error: ' + e.message;
+    $('ia-response').classList.add('visible');
+  }
+  $('ia-loading').classList.remove('visible');
+}
+
+/* ─── TOAST ─── */
+let toastTimer;
+function showToast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ─── KEYBOARD ─── */
+document.addEventListener('keydown', function(e) {
+  if(e.key === ' ' && !['INPUT','TEXTAREA'].includes(e.target.tagName)) {
+    e.preventDefault();
+    togglePlay();
+  }
+  if(e.key === 'Escape') { cerrarModal(); }
+});
+
+/* ─── INIT ─── */
+renderTimer();
+actualizarResumen();
+$('stat-pom').textContent = totalPomodoros;
+$('stat-min').textContent = totalMinutos;
+$('stat-tareas').textContent = tareasCompletadas;
+$('stat-sesion').textContent = sessionCount;
+
+// Cargar datos guardados
+try {
+  const saved = JSON.parse(localStorage.getItem('estudio::apuntes') || '{}');
+  const keys = Object.keys(saved);
+  if(keys.length > 0) {
+    $('materia-inp').value = keys[0];
+    $('apuntes').value = saved[keys[0]];
+    const w = $('apuntes').value.trim().split(/\s+/).filter(Boolean).length;
+    $('word-count').textContent = w + ' palabras';
+  }
+} catch(e) {}
+
+// Cargar tareas guardadas
+try {
+  const savedTodos = JSON.parse(localStorage.getItem('estudio::todos') || '[]');
+  if(savedTodos.length > 0) {
+    todos = savedTodos;
+    renderTodos();
+    updateProgress();
+  }
+} catch(e) {}
+
+// Guardar tareas automáticamente
+setInterval(() => {
+  try {
+    localStorage.setItem('estudio::todos', JSON.stringify(todos));
+  } catch(e) {}
+}, 5000);
+</script>
+</body>
+</html>
